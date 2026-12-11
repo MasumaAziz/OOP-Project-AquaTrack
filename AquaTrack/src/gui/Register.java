@@ -2,9 +2,8 @@ package gui;
 
 import javax.swing.*;
 import java.awt.*;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.util.prefs.Preferences;
+import java.sql.SQLException;
+import database.UserDAO;
 
 public class Register extends JFrame {
 
@@ -12,9 +11,6 @@ public class Register extends JFrame {
     private JTextField weightField;
     private JPasswordField passwordField;
     private JPasswordField confirmPasswordField;
-
-    private static final Preferences prefs =
-            Preferences.userNodeForPackage(Register.class);
 
     public Register() {
 
@@ -80,7 +76,9 @@ public class Register extends JFrame {
         registerButton.setBounds(280, 430, 120, 30);
         registerButton.setBackground(new Color(0, 120, 180));
         registerButton.setForeground(Color.WHITE);
+
         registerButton.addActionListener(e -> registerUser());
+
         panel.add(registerButton);
 
         add(panel);
@@ -90,104 +88,30 @@ public class Register extends JFrame {
     private void registerUser() {
 
         String username = usernameField.getText().trim();
-        String weight = weightField.getText().trim();
+        String weightText = weightField.getText().trim();
 
         String password = new String(passwordField.getPassword());
-        String confirmPassword = new String(confirmPasswordField.getPassword());
+        String confirmPassword =
+                new String(confirmPasswordField.getPassword());
 
+        // Username validation
         if (username.length() < 3 || username.contains(" ")) {
-            JOptionPane.showMessageDialog(
-                    this, "Username must be at least 3 characters and contain no spaces!");
+            JOptionPane.showMessageDialog(this,
+                    "Username must be at least 3 characters and contain no spaces!");
             return;
         }
 
-        try {
-            double w = Double.parseDouble(weight);
+        // Weight validation
+        double weight;
 
-            if (w < 20 || w > 300) {
-                JOptionPane.showMessageDialog(this, "Weight must be between 20 and 300 kg!");
+        try {
+            weight = Double.parseDouble(weightText);
+
+            if (weight < 20 || weight > 300) {
+                JOptionPane.showMessageDialog(this,
+                        "Weight must be between 20 and 300 kg!");
                 return;
             }
 
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Enter a valid weight!");
-            return;
-        }
-
-        if (password.length() < 6) {
-            JOptionPane.showMessageDialog(this, "Password must contain at least 6 characters!");
-            return;
-        }
-
-        if (!password.equals(confirmPassword)) {
-            JOptionPane.showMessageDialog(this, "Passwords do not match!");
-            return;
-        }
-
-        // Save account information
-        prefs.put("username", username);
-        prefs.put("passwordHash", hashPassword(password));
-        prefs.put("weight", weight);
-        prefs.putBoolean("registered", true);
-
-        JOptionPane.showMessageDialog(this, "Registration Successful!");
-
-        new Login();
-        dispose();
-    }
-
-    // SAVED ACCOUNT METHODS
-
-    public static String getSavedUsername() {
-        return prefs.get("username", "User");
-    }
-
-    public static boolean isRegistered() {
-        return prefs.getBoolean("registered", false);
-    }
-
-    public static boolean checkLogin(String username, String password) {
-
-        if (!prefs.getBoolean("registered", false)) {
-            return false;
-        }
-
-        String savedUser = prefs.get("username", "");
-        String savedHash = prefs.get("passwordHash", "");
-
-        return username.equals(savedUser)
-                && hashPassword(password).equals(savedHash);
-    }
-
-    private static String hashPassword(String password) {
-
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-
-            byte[] bytes = md.digest(password.getBytes(StandardCharsets.UTF_8));
-
-            StringBuilder result = new StringBuilder();
-
-            for (byte b : bytes) {
-                result.append(String.format("%02x", b));
-            }
-
-            return result.toString();
-
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() -> {
-
-            if (isRegistered()) {
-                new Login();
-            } else {
-                new Register();
-            }
-        });
-    }
-}
+            JOptionPane.showMessageDi…
