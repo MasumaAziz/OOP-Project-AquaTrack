@@ -1,0 +1,4 @@
+database\DatabaseManager.class
+database\WaterIntakeDAO.class
+main\Main.class
+database\UserDAO.class
